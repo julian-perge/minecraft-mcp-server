@@ -39,8 +39,6 @@ a recipe stops with a message when a tool it needs is missing.
   later for 26.1.2 and 26.3.
 - `just install` installs the dependencies from `bun.lock`.
 - `prek install` makes the hooks run on each commit.
-- The workflow needs the `agent-skills` CLI. It is in the `bin/` folder of
-  julian-perge/agent-skills. Put that folder on `PATH`.
 
 ## Minecraft versions
 
@@ -67,7 +65,7 @@ a recipe stops with a message when a tool it needs is missing.
 
 ## Workflow
 
-- Tasks are tracked in GitHub Issues for julian-perge/minecraft-mcp-server, with the `gh` CLI. `/agent-skills:plan` creates one sub-issue per task. `tasks/` is git-ignored scratch.
+- Tasks are tracked in GitHub Issues for julian-perge/minecraft-mcp-server, with the `gh` CLI. Each task is one sub-issue. `tasks/` is git-ignored scratch.
 - Specs are files at `spec/<issue>-<slug>.md`, not `SPEC.md`.
 - ADRs go in `docs/adr/`. Read `GLOSSARY.md` and `docs/adr/` (those that exist) before design work.
-- Start each `/agent-skills` stage with `agent-skills brief <stage> <n>`. It prints every rule of `docs/agents/workflow.md` that the stage needs, so do not read that file in a stage. Before other work in this repo, read all of `docs/agents/workflow.md`.
+- Before other work in this repo, read all of `docs/agents/workflow.md`.

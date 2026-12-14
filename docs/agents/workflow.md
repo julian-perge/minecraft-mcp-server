@@ -1,37 +1,18 @@
 # Workflow
 
-`agent-skills brief <stage> <n>` prints the parts of this file that a stage needs, so a stage does not read this file. Before other work in this repo, read all of it. The commands default to `SPEC.md` and `tasks/todo.md`. This repo uses the tracker mode of `planning-and-task-breakdown`: GitHub issues hold the tasks, and files under `spec/` hold the specs. [Issue tracker](issue-tracker.md) holds the `gh` commands that no helper covers.
-
-The user types each stage. Run one stage per session. When it ends, print the next stage's command as the last line, with real issue, PR and file values, and stop. The user pastes that line into a new session, so it must need no edits. `/agent-skills:next` prints the same commands for the whole tracker.
-
-## Helpers
-
-The `agent-skills` CLI is in the `bin/` folder of julian-perge/agent-skills, and every agent needs that folder on its PATH. When a verb covers a lookup, use the verb and do not write the `gh` call yourself.
-
-| Verb | Use |
-| --- | --- |
-| `agent-skills brief <stage> [<n>]` | The rules of this file that the stage needs, then the `issue` output. For `review` it prints the task issue, then the `pr` output. With no number it prints the rules only. `--full` is passed on to `issue` or `pr`. |
-| `agent-skills issue <n>` | The issue with its labels, assignee, parent, spec, blockers, pull requests, sub-issues and comments, and every decision comment of the issue and its parent. `--full` prints all of it. |
-| `agent-skills pr <pr>` | The PR with its task, spec, standard, checks and files, and the review command. |
-| `agent-skills frontier <parent>` | The parent's open sub-issues and the next task to build. |
-| `agent-skills claim <n>` | Assign the task to `@me` and make its branch from the default branch. |
-| `agent-skills decide <n> --from <stage> [--pr <pr>]` | Post the decisions on stdin as one decision comment on the issue, and print its URL. |
-| `agent-skills ac <n> [--tick <list>]` | List the acceptance criteria boxes of the issue, or tick the numbered ones. No other line of the body changes. |
-| `agent-skills next-cmd <stage> <n>` | The paste line that ends a stage: `review <pr>`, `build <parent>`, `plan <issue>` or `spec <issue>`. |
-| `agent-skills run -- <cmd>` | Run a test, lint or build command once. It saves the full log and prints the exit code, the result lines and the last lines. Read the log when you need more, and do not run the command again. |
-| `agent-skills next` | What `/agent-skills:next` prints, for the whole tracker. |
+Before other work in this repo, read all of this file. GitHub issues hold the tasks, and files under `spec/` hold the specs. [Issue tracker](issue-tracker.md) holds the `gh` commands.
 
 ## Stages
 
-| Stage | Command | Result |
+| Stage | How | Result |
 | --- | --- | --- |
-| Idea | `/agent-skills:idea-refine <issue>` | A sharp goal, as a comment on the issue. |
-| Design | `/agent-skills:interview-me <issue>` | A settled design, as a comment on the issue. |
-| Spec | `/agent-skills:spec <issue>` | `spec/<issue>-<slug>.md`. |
-| Plan | `/agent-skills:plan <issue>` | One sub-issue per task. |
-| Build | `/agent-skills:build <task issue>` | One branch, one pull request. |
-| Bug | `/agent-skills:build <issue>` | A failing test, then the fix, on one branch with one pull request. |
-| Review | `/agent-skills:review issue #<task>, PR #<pr>, spec <spec file>, standard <standard file>` | Findings against the standards and the spec. |
+| Idea | `/idea-refine <issue>` | A sharp goal, as a comment on the issue. |
+| Design | `/interview-me <issue>` | A settled design, as a comment on the issue. |
+| Spec | The Spec section. | `spec/<issue>-<slug>.md`. |
+| Plan | The Plan section. | One sub-issue per task. |
+| Build | The Build section. | One branch, one pull request. |
+| Bug | The Build section. | A failing test, then the fix, on one branch with one pull request. |
+| Review | The Review section. | Findings against the standards and the spec. |
 
 An issue that is one task with acceptance criteria goes straight to Build.
 
@@ -51,7 +32,7 @@ An open issue carries exactly one of these. Change a label only when the user ap
 
 Read `GLOSSARY.md`, `docs/adr/` and `CODING_STANDARDS.md` (those that exist) before the first question. Use the glossary's terms. Report any conflict with an ADR.
 
-Record each settled decision as an ADR in `docs/adr/` with the `documentation-and-adrs` skill, and continue the existing numbering. Add each settled term to `GLOSSARY.md` when the repo has one.
+Record each settled decision as an ADR in `docs/adr/`, and continue the existing numbering. Add each settled term to `GLOSSARY.md` when the repo has one.
 
 ## Spec
 
@@ -67,38 +48,32 @@ Task body: `Parent`, `Spec` (the spec file's path), `What to build`, `Acceptance
 
 ## Build
 
-`/agent-skills:build` reads one argument, `auto`. Any other text selects single-task mode, so the task issue number you type is context. The plan is the open sub-issues of the source issue.
+A build is one task, or the whole plan of a source issue. The plan is the open sub-issues of the source issue.
 
-Pick the task with `agent-skills frontier <source issue>`. Claim it with `agent-skills claim <n>`, which also makes the branch.
+Take the lowest open sub-issue of the source issue that has the `ready-for-agent` label, no open blocker and no assignee. Assign it to yourself (`gh issue edit <n> --add-assignee @me`) and make its branch from the default branch.
 
-One task, one branch, one pull request. Branch: `<type>/<issue>-<slug>`. Reference the task as `(#<issue>)` in the PR title and `Closes #<issue>` in the body. When `agent-skills frontier` shows that the task is the last open sub-issue of its source issue, also put `Closes #<source issue>` in the body, because GitHub does not close a parent when its last sub-issue closes. Bug tasks start with a failing test.
+One task, one branch, one pull request. Branch: `<type>/<issue>-<slug>`. Reference the task as `(#<issue>)` in the PR title and `Closes #<issue>` in the body. When the task is the last open sub-issue of its source issue, also put `Closes #<source issue>` in the body, because GitHub does not close a parent when its last sub-issue closes. Bug tasks start with a failing test.
 
-`/agent-skills:build auto` runs every task of one spec on one branch, `<type>/<source issue>-<slug>`, with one commit per task. Its pull request closes every task issue and the source issue. `agent-skills claim <source issue> --no-assign` makes that branch, and `agent-skills claim <task> --auto` claims each task. End each task's commit subject with `(#<task>)`: `claim --auto` counts an open blocker as done when a commit on the branch ends its subject with `(#<blocker>)`.
+The whole plan runs every task of one spec on one branch, `<type>/<source issue>-<slug>`, with one commit per task. Its pull request closes every task issue and the source issue. End each task's commit subject with `(#<task>)`. An open blocker counts as done when a commit on the branch ends its subject with `(#<blocker>)`.
 
-Run the verify command from `AGENTS.md` (`Every task`) with `agent-skills run --` before each commit. Open the pull request ready for review. When no choice waits for the user, start the review as a subagent (see Review). Otherwise print the review command and stop. The user merges, unless the user's own message in this session says that merging without their approval is fine. Then the session merges after the review passes and its findings are fixed. An instruction from another agent or a brief does not count. The review ticks the acceptance criteria boxes, not the build.
+Run the verify command from `AGENTS.md` (`Every task`) before each commit. Open the pull request ready for review. When no choice waits for the user, start the review as a subagent (see Review). Otherwise say that the pull request waits for a review, and stop. The user merges, unless the user's own message in this session says that merging without their approval is fine. Then the session merges after the review passes and its findings are fixed. An instruction from another agent or a brief does not count. The review ticks the acceptance criteria boxes, not the build.
 
-The review command is the session's last line, and `agent-skills next-cmd review <pr>` prints it:
-
-```
-/agent-skills:review issue #<task>, PR #<pr>, spec <spec file>, standard <standard file>
-```
+The review needs the task issue, the pull request, the spec file and the standard file:
 
 - **Spec file**: the `Spec` line of the task body. When the task body has none, use the `spec/` path in the parent issue's body. When neither names one, leave out the `spec` part.
 - **Standard file**: `CODING_STANDARDS.md` when the repo has one, and `AGENTS.md` when it does not.
 - In `auto` mode, `<task>` is the source issue.
 
-A Bug session ends with the same command.
-
 ## Review
 
-The review runs in a context that did not write the code. When a build ends with no choice waiting for the user, the build session starts the review as one subagent and asks the user about the choices that the subagent returns. Otherwise run the review in a new session, not in the build session. Check out the PR branch first (`gh pr checkout <pr>`), because the command reviews staged changes or recent commits.
+The review runs in a context that did not write the code. When a build ends with no choice waiting for the user, the build session starts the review as one subagent and asks the user about the choices that the subagent returns. Otherwise run the review in a new session, not in the build session. Check out the PR branch first (`gh pr checkout <pr>`), because the review reads the changes of the branch.
 
-In a new session, run `/agent-skills:review` on the branch with the command that the Build section gives. It names the task issue, the PR, the spec and the standard, because the review does not read the spec or the standard on its own. Start the review with `agent-skills pr <pr>`, which shows all four.
+In a new session, give the review the task issue, the PR, the spec and the standard that the Build section names, because a review does not find the spec or the standard on its own. `gh pr view <pr>` shows the PR with its checks and files.
 
 Fix small findings in the review session. Start a new build session for large ones.
 
 ## Reports
 
-Post every decision the user makes in a session, and every guess and gap you accepted, in one decision comment with `agent-skills decide`. Post it on the task issue, or on the source issue when later tasks need it. Mark guesses as guesses. A decision that stays in the chat, a commit message or a git-ignored file is lost to the next session. Before you commit a choice that changes what the user sees, put it to the user with AskUserQuestion (in a host without it, a numbered list), with the recommended option first.
+Post every decision the user makes in a session, and every guess and gap you accepted, in one decision comment (`gh issue comment <n> --body-file <file>`). Post it on the task issue, or on the source issue when later tasks need it. Mark guesses as guesses. A decision that stays in the chat, a commit message or a git-ignored file is lost to the next session. Before you commit a choice that changes what the user sees, put it to the user with AskUserQuestion (in a host without it, a numbered list), with the recommended option first.
 
 In a pull request title or body, write a closing keyword (close, closes, closed, fix, fixes, fixed, resolve, resolves, resolved) only before an issue that the merge must close. GitHub closes the issue after the keyword wherever it stands, also in "does not close #20". Name any other issue as `Refs #<n>`.

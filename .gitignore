@@ -42,5 +42,5 @@ pids/
 # REPL history
 .node_repl_history
 
-# Claude Code's local settings, such as the line that enables the agent-skills plugin, stay on this machine.
+# Claude Code's local settings stay on this machine.
 /.claude/settings.local.json
